@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Modelled on openehr-fhir/test-ig/input/openehr-test.xml -->
 <ImplementationGuide xmlns="http://hl7.org/fhir">
-  <id value="hl7.fhir.uv.openehr-medication-management"/>
+  <id value="hl7.fhir.uv.openehr-medication-order"/>
   <extension url="http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status">
     <valueCode value="informative"/>
   </extension>
@@ -11,10 +11,10 @@
   <extension url="http://hl7.org/fhir/StructureDefinition/structuredefinition-fmm">
     <valueInteger value="0"/>
   </extension>
-  <url value="http://hl7.org/fhir/uv/openehr-medication-management/ImplementationGuide/hl7.fhir.uv.openehr-medication-management"/>
+  <url value="http://hl7.org/fhir/uv/openehr-medication-order/ImplementationGuide/hl7.fhir.uv.openehr-medication-order"/>
   <version value="0.1.0"/>
-  <name value="OpenEHRMedicationManagement"/>
-  <title value="openEHR Medication Management Implementation Guide"/>
+  <name value="OpenEHRMedicationOrder"/>
+  <title value="openEHR Medication Order Implementation Guide"/>
   <status value="draft"/>
   <experimental value="false"/>
   <publisher value="HL7 International / FHIR Infrastructure"/>
@@ -33,7 +33,7 @@
       <display value="World"/>
     </coding>
   </jurisdiction>
-  <packageId value="hl7.fhir.uv.openehr-medication-management"/>
+  <packageId value="hl7.fhir.uv.openehr-medication-order"/>
   <license value="CC-BY-4.0"/>
   <fhirVersion value="5.0.0"/>
   <dependsOn id="openehrbase">
