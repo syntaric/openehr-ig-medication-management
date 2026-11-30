@@ -1,4 +1,4 @@
-# openEHR Medication Management Implementation Guide
+# openEHR Medication Order Implementation Guide
 
 A demonstration Implementation Guide that publishes an **openEHR use case with the HL7 FHIR IG Publisher**, following the approach of the HL7 FHIR Infrastructure "openEHR IG in HL7 IG publisher" initiative ([openehr-fhir](https://github.com/openehr-fhir)).
 
@@ -8,8 +8,8 @@ The content is the CISTEC inpatient medication order template `cistec.openehr.me
 
 | | |
 |---|---|
-| Package id | `hl7.fhir.uv.openehr-medication-management` |
-| Canonical | `http://hl7.org/fhir/uv/openehr-medication-management` |
+| Package id | `hl7.fhir.uv.openehr-medication-order` |
+| Canonical | `http://hl7.org/fhir/uv/openehr-medication-order` |
 | FHIR version | R5 (5.0.0), required by `openehr.base` |
 | Depends on | `openehr.base#0.1.0-snapshot` |
 | IG template | `openehr.fhir.template#current` |
@@ -23,7 +23,7 @@ _updatePublisher.sh              download publisher.jar into input-cache/
 _genonce.sh                      build the IG once
 scripts/FilesetToMarkmap.py      generate the template mind map (input/images/template-mindmap.html)
 input/
-  openehr-medication-management.xml   ImplementationGuide resource
+  openehr-medication-order.xml        ImplementationGuide resource
   archetypes/*.adl               ADL 1.4 archetypes, loaded as logical models
   templates/*.json               Archetype Designer web template, loaded as a WebTemplate
   images/                        files copied verbatim to the site: the OPT, the ADLs
