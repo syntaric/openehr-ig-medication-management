@@ -14,7 +14,7 @@ This IG renders its openEHR WebTemplate with a patched IG Publisher. The patch c
 
 - **Node ids:** names show as `Name [archetype_id/nodeId]`, for example `Case identifier [at0001]` or `Medication details [openEHR-EHR-CLUSTER.medication.v2]`. Nodes without a name fall back to their id.
 - **AQL path pop-up:** hovering over a name shows its AQL path at once, in a pop-up whose text can be selected and copied. This replaces the native hover text, which some browsers were slow to show or didn't show. The pop-up is styled by `input/includes/fragment-css.html`. That file overrides the openEHR template's version of the same file, so if the template's version changes, its new content has to be copied in. Where that CSS isn't loaded, the pop-up stays hidden.
-- **Icon colours:** each node's icon shows what kind of node it is. Archetype roots are orange, RM attributes are blue and other archetype nodes are green. Hovering over an icon names the kind.
+- **Icon colours:** each node's icon shows what kind of node it is. Archetype roots are light orange, RM attributes are dark blue and other archetype nodes are grey. Hovering over an icon names the kind. The colours are safe for colour-blind readers: they also differ in lightness, so they stay distinct with any colour vision deficiency and in greyscale. Green is not used, because people with red-green colour blindness confuse it with orange.
 - **RM attributes:** nodes without a nodeId, such as `category`, `setting` and `current_state`, link to the RM class that declares them.
 - **Width:** 41% of the table, down from about 52%. Long names wrap beside the tree, and a long `[archetype_id]` can break mid-identifier.
 - **Tree lines:** the vertical lines run unbroken through rows that wrap onto more than one line.
@@ -38,6 +38,7 @@ This IG renders its openEHR WebTemplate with a patched IG Publisher. The patch c
   - Codes from other terminologies look like `EDQM::20053000 | … |`.
   - A list with no terminology is treated as openEHR codes only when every code is found in the openEHR terminology.
 - **ValueSet links:** each coded list starts with a "ValueSet: …" link. See [ValueSets for input lists](#valuesets-for-input-lists).
+- **Long lists:** a list with a ValueSet link shows at most 7 codes, then "..." linking to the ValueSet. Hovering over it shows how many codes are left out. Lists without a ValueSet are shown in full.
 - **Defaults:** shown as `Default: at0146 | Ingredient |`, or as the plain value for a non-coded default, for example `Default: 06:00:00.000`.
 - **Validation:** ranges such as `>=1` start on a new line. Rules the table does not display, such as time formats, leave no blank line.
 - Width: about 22%, up from about 15%.
@@ -88,3 +89,4 @@ The pull requests hapifhir/org.hl7.fhir.core#2882 and openehr-fhir/base-spec#7 a
 | `f0247e3` | AQL path as a hover pop-up |
 | `bc30291` | Colour node icons by kind |
 | `03e368c` | Link input lists to their ValueSets |
+| `e36f314` | Truncate long input lists and use colour-blind safe icon colours |
