@@ -10,6 +10,10 @@ This is a **demonstration and test IG**. Its purpose is to exercise the draft op
 
 ### Scope
 
+**Why.** Implementers of the CISTEC medication order need more than the template itself: rules that the template cannot express (such as specifically used RM attributes), the order lifecycle and worked examples. This guide collects them in one place and, at the same time, tests the draft openEHR support of the HL7 FHIR IG Publisher on realistic clinical content.
+
+**Intended audience.** Software developers and integrators who create or read openEHR medication order compositions, clinical data modellers who maintain or reuse the template, and the openEHR and FHIR tooling community evaluating IG Publisher support for openEHR.
+
 The template records two things in a single `COMPOSITION.request`:
 
 - **Medication order**: what is to be given (product, ad-hoc mixture, components, substances), how it is to be given (route, administration method, line and lumen), and when and how much (one of seven therapeutic-direction patterns, see [Medication Order Template](template.html#therapeutic-direction-patterns)).
