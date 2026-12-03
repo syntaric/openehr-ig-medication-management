@@ -199,7 +199,8 @@ def main():
                             "meta": {"tag": [TAG]},
                             "url": cs_url,
                             "name": fhir_name(name) + "Codes",
-                            "title": name + title_ctx,
+                            # not the ValueSet's title: the template's QA refuses duplicate titles
+                            "title": name + " codes" + title_ctx,
                             "status": "draft",
                             "experimental": False,
                             "description": "Local codes of %s, node %s, as used by %s. Only the codes the "
