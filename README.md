@@ -22,6 +22,7 @@ ig.ini                           IG Publisher entry point
 _updatePublisher.sh              download publisher.jar into input-cache/
 _genonce.sh                      build the IG once
 scripts/FilesetToMarkmap.py      generate the template mind map (input/images/template-mindmap.html + .js)
+scripts/LinkTypesToBaseIG.py     after the build: link RM types to the openEHR base FHIR IG
 input/
   openehr-medication-order.xml        ImplementationGuide resource
   archetypes/*.adl               ADL 1.4 archetypes, loaded as logical models
@@ -46,6 +47,8 @@ Requirements: Java 17+ (21 recommended), [Jekyll](https://jekyllrb.com/) and net
 ./_updatePublisher.sh          # once, or to update the publisher; optional arg: release tag
 ./_genonce.sh                  # builds into output/; open output/index.html
 ```
+
+After the publisher finishes, `_genonce.sh` (and the CI workflow) runs `scripts/LinkTypesToBaseIG.py`. The publisher links RM types such as `DV_TEXT` or `CLUSTER` to specifications.openehr.org, because that is the `web-source` of each type in `openehr.base`. The script points these links to the type's page in the [openEHR base FHIR IG](https://build.fhir.org/ig/FHIR/openehr-base-ig/en/) instead (`--base-url` changes the target). It also fixes the broken `?sd-src?#…` links that the publisher writes for unresolved canonicals such as `…/DV_TEXT`. It needs Python 3 (standard library only).
 
 The QA report is in `output/qa.html`. Most QA errors come from the draft openEHR support in the publisher and the `openehr.base` package. They are explained on the Known Issues page of the IG.
 
