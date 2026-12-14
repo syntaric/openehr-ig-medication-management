@@ -63,6 +63,10 @@ jobs:
           java -jar input-cache/publisher.jar -v 2>/dev/null | head -n 1 > publisher-version.txt || true
           java -Xmx6g -jar input-cache/publisher.jar -ig . -no-sushi
 
+      - name: Link RM types to the openEHR base IG
+        # The publisher links DV_TEXT, CLUSTER, ... to specifications.openehr.org (web-source in openehr.base)
+        run: python3 scripts/LinkTypesToBaseIG.py
+
       - name: QA summary
         if: always()
         # Informational only: openEHR support in the IG Publisher is still draft.
