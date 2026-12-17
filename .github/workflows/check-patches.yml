@@ -1,0 +1,65 @@
+name: Check build patches
+
+# Weekly check of the pinned build patches (patches/patch.env): newer IG Publisher releases, new
+# commits on the ehrfixian fork branches, and upstream changes that make a patch stale or unnecessary.
+# Opens (or updates) one issue labelled "build-patches" when something needs attention, and closes
+# it when nothing does. See WEBTEMPLATE-RENDERING.md.
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"   # Mondays 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Check patches
+        id: check
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          python3 scripts/check_patches.py --report report.md
+          status=$?
+          set -e
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          [ "$status" = 0 ] || [ "$status" = 10 ]   # 1 = a check itself failed
+
+      - name: Open or update the issue
+        if: steps.check.outputs.status == '10'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh label create build-patches --color FBCA04 \
+            --description "Pinned IG Publisher / openehr.base patches need attention" 2>/dev/null || true
+          { cat report.md; echo; echo "_Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}_"; } > body.md
+          number="$(gh issue list --label build-patches --state open --json number --jq '.[0].number')"
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --body-file body.md
+          else
+            gh issue create --title "Build patches need attention" --label build-patches --body-file body.md
+          fi
+
+      - name: Close the issue when all is well
+        if: steps.check.outputs.status == '0'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for number in $(gh issue list --label build-patches --state open --json number --jq '.[].number'); do
+            gh issue close "$number" --comment "All build patch checks pass again."
+          done

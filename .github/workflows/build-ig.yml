@@ -10,9 +10,8 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
-env:
-  # "latest" or a release tag of https://github.com/HL7/fhir-ig-publisher (e.g. 2.0.15)
-  PUBLISHER_VERSION: latest
+# The IG Publisher version, the WebTemplate renderer patch and the openehr.base fix are pinned in
+# patches/patch.env (see WEBTEMPLATE-RENDERING.md).
 
 jobs:
   build:
@@ -47,21 +46,52 @@ jobs:
           key: fhir-packages-${{ hashFiles('ig.ini', 'input/*.xml') }}
           restore-keys: fhir-packages-
 
-      - name: Download IG Publisher
+      - name: Restore patched IG Publisher
+        id: publisher-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            input-cache/publisher.jar
+            input-cache/publisher.jar.patch
+          key: publisher-${{ hashFiles('patches/**', 'scripts/patch_publisher.sh', '_updatePublisher.sh') }}
+
+      - name: Download and patch IG Publisher
+        env:
+          # Pull requests fail if the renderer patch breaks; main falls back to the stock renderer so
+          # GitHub Pages keeps updating (a warning shows in the run and in the QA summary)
+          PATCH_RENDERER: ${{ github.event_name == 'pull_request' && '1' || 'optional' }}
         run: |
-          V="${PUBLISHER_VERSION}"
-          if [ "$V" = "latest" ]; then
-            URL="https://github.com/HL7/fhir-ig-publisher/releases/latest/download/publisher.jar"
+          if [ -f input-cache/publisher.jar.patch ]; then
+            scripts/patch_publisher.sh   # restored from the cache: only checks the stamp
           else
-            URL="https://github.com/HL7/fhir-ig-publisher/releases/download/$V/publisher.jar"
+            ./_updatePublisher.sh
           fi
-          mkdir -p input-cache
-          curl -fsSL --retry 3 -o input-cache/publisher.jar "$URL"
+          java -jar input-cache/publisher.jar -v 2>/dev/null | head -n 1 > publisher-version.txt || true
+
+      - name: Cache patched IG Publisher
+        # Only a patched jar is cached: a stock fallback must not be reused under the patch's key
+        if: steps.publisher-cache.outputs.cache-hit != 'true' && hashFiles('input-cache/publisher.jar.patch') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            input-cache/publisher.jar
+            input-cache/publisher.jar.patch
+          key: ${{ steps.publisher-cache.outputs.cache-primary-key }}
+
+      - name: Install and patch openehr.base
+        # json-property-key on WebTemplateItem.localizedNames/localizedDescriptions (node descriptions)
+        run: python3 scripts/patch_openehr_base.py
+
+      - name: Generate ValueSets for the WebTemplate input lists
+        run: |
+          python3 scripts/wt_valuesets.py
+          if [ -n "$(git status --porcelain -- input/valuesets)" ]; then
+            echo "::warning::input/valuesets is out of date: run python3 scripts/wt_valuesets.py and commit the result"
+            git status --short -- input/valuesets
+          fi
 
       - name: Run IG Publisher
-        run: |
-          java -jar input-cache/publisher.jar -v 2>/dev/null | head -n 1 > publisher-version.txt || true
-          java -Xmx6g -jar input-cache/publisher.jar -ig . -no-sushi
+        run: java -Xmx6g -jar input-cache/publisher.jar -ig . -no-sushi
 
       - name: Link RM types to the openEHR base IG
         # The publisher links DV_TEXT, CLUSTER, ... to specifications.openehr.org (web-source in openehr.base)
@@ -72,8 +102,14 @@ jobs:
         # Informational only: openEHR support in the IG Publisher is still draft.
         run: |
           if [ -f output/qa.json ]; then
-            PUBLISHER="$(cat publisher-version.txt 2>/dev/null || echo "${PUBLISHER_VERSION}")"
-            jq -r --arg publisher "$PUBLISHER" '"## IG Publisher QA",
+            PUBLISHER="$(cat publisher-version.txt 2>/dev/null || echo unknown)"
+            if [ -f input-cache/publisher.jar.patch ]; then
+              RENDERER="patched: $(sed -n 's/^renderer=//p' input-cache/publisher.jar.patch)"
+            else
+              RENDERER="**stock** (the patch was not applied, see the run log)"
+            fi
+            if python3 scripts/patch_openehr_base.py --check > /dev/null; then BASE="fix applied"; else BASE="**fix missing**"; fi
+            jq -r --arg publisher "$PUBLISHER" --arg renderer "$RENDERER" --arg base "$BASE" '"## IG Publisher QA",
                    "",
                    "| | |",
                    "|---|---|",
@@ -81,6 +117,8 @@ jobs:
                    "| Warnings | \(.warnings) |",
                    "| Hints | \(.hints) |",
                    "| Publisher version | \($publisher) |",
+                   "| WebTemplate renderer | \($renderer) |",
+                   "| openehr.base WebTemplateItem | \($base) |",
                    "| Validator (core) version | \(.tool) |",
                    "| FHIR version | \(.version) |"' output/qa.json >> "$GITHUB_STEP_SUMMARY"
           else
